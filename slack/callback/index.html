@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+    <title>Returning to Aesir</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #000; color: #fff; font: 16px system-ui, sans-serif; }
+      main { max-width: 32rem; padding: 2rem; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 id="title">Returning to Aesir</h1>
+      <p id="message">Completing Slack sign-in. You can close this tab when Aesir confirms the connection.</p>
+    </main>
+    <script>
+      (() => {
+        const fail = () => {
+          document.getElementById("title").textContent = "Could not return to Aesir";
+          document.getElementById("message").textContent = "Reopen Aesir and try signing in again.";
+        };
+        const params = new URLSearchParams(window.location.search);
+        const state = params.get("state") || "";
+        const match = /^([A-Za-z0-9_-]{43})\.(\d{1,5})$/.exec(state);
+        const port = match ? Number(match[2]) : 0;
+        if (!match || port !== 38451 || (!params.has("code") && !params.has("error"))) {
+          fail();
+          return;
+        }
+        const callback = new URL(`http://127.0.0.1:${port}/callback`);
+        callback.search = params.toString();
+        window.location.replace(callback.href);
+      })();
+    </script>
+  </body>
+</html>
